@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOFAS Exam 3 | م. أحمد عبدالغني</title>
+    <style>
+        :root {
+            --primary-blue: #0056b3;
+            --light-bg: #f4f4f4;
+            --white: #FFFFFF;
+            --progress-green: #28a745;
+            --border-color: #ddd;
+            --text-color: #333;
+            --code-font: 'Consolas', 'Courier New', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--white);
+            color: var(--text-color);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Intro Screen Styles --- */
+        #introScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .supervisor-name {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            background: rgba(255, 255, 255, 0.8);
+            padding: 10px 20px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .intro-content h1 {
+            font-size: 5rem;
+            color: var(--primary-blue);
+            margin: 0;
+            font-weight: 900;
+            letter-spacing: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .intro-content h2 {
+            font-size: 2rem;
+            color: #555;
+            margin-top: 10px;
+            margin-bottom: 10px;
+        }
+
+        .intro-content h3 {
+            font-size: 1.5rem;
+            color: #d35400;
+            margin-top: 0;
+            margin-bottom: 50px;
+            font-weight: 600;
+        }
+
+        .start-btn {
+            padding: 15px 60px;
+            font-size: 1.5rem;
+            background-color: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 86, 179, 0.4);
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .start-btn:hover {
+            background-color: #004494;
+            transform: scale(1.05);
+        }
+
+        /* --- Exam Interface Styles --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            border-bottom: 2px solid var(--border-color);
+            background: var(--white);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: none; /* Hidden initially */
+        }
+
+        .logo {
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+        }
+
+        .timer {
+            font-size: 1.2rem;
+            font-weight: bold;
+            font-family: var(--code-font);
+            padding: 5px 15px;
+            border-radius: 5px;
+            background: #f8f9fa;
+        }
+
+        .timer.warning {
+            color: red;
+            background: #ffe6e6;
+            animation: pulse 1s infinite;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 5px;
+            background-color: #e9ecef;
+            display: none; /* Hidden initially */
+        }
+        .progress-bar {
+            height: 100%;
+            background-color: var(--progress-green);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            display: none; /* Hidden initially */
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .code-box {
+            background-color: var(--light-bg);
+            border: 1px solid #ccc;
+            border-left: 5px solid var(--primary-blue);
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-family: var(--code-font);
+            direction: ltr; 
+            text-align: left;
+            font-size: 1.2rem;
+            overflow-x: auto;
+            white-space: pre; 
+            line-height: 1.6;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--white);
+            direction: ltr; 
+            justify-content: flex-end; 
+        }
+        
+        .option-label span {
+            margin-right: 10px;
+            width: 100%;
+            text-align: right;
+            direction: rtl; 
+        }
+        
+        .option-label.code-option span {
+            text-align: left;
+            direction: ltr;
+        }
+
+        .option-label:hover {
+            background-color: #f8f9fa;
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+
+        input[type="radio"]:checked + .option-label {
+            border-color: var(--primary-blue);
+            background-color: #e6f0ff;
+            color: var(--primary-blue);
+            font-weight: bold;
+        }
+
+        .option-circle {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ccc;
+            border-radius: 50%;
+            margin-left: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        input[type="radio"]:checked + .option-label .option-circle {
+            border-color: var(--primary-blue);
+        }
+
+        input[type="radio"]:checked + .option-label .option-circle::after {
+            content: '';
+            width: 10px;
+            height: 10px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+        }
+
+        footer {
+            padding: 20px 30px;
+            border-top: 2px solid var(--border-color);
+            background: var(--white);
+            display: none; /* Hidden initially */
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #004494;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:disabled {
+            background-color: #d6d8db;
+            cursor: not-allowed;
+        }
+
+        .btn-flag {
+            background-color: transparent;
+            border: 2px solid #ffc107;
+            color: #ffc107;
+            font-weight: bold;
+        }
+        
+        .btn-flag.active {
+            background-color: #ffc107;
+            color: #000;
+        }
+
+        .result-screen {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .score-display {
+            font-size: 3rem;
+            color: var(--primary-blue);
+            margin: 20px 0;
+        }
+
+        .review-list {
+            text-align: right;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .review-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        
+        .correct { border-right: 5px solid var(--progress-green); }
+        .wrong { border-right: 5px solid red; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Intro Screen -->
+    <section id="introScreen">
+        <div class="supervisor-name">تحت إشراف م. أحمد عبدالغني</div>
+        <div class="intro-content">
+            <h1>TOFAS</h1>
+            <h2>TOFAS Exam 3 — اختبار توفاس تجريبي (JavaScript)</h2>
+            <h3>(نموذج تدريبي شامل)</h3>
+            <input id="studentNameInput" type="text" placeholder="اكتب اسمك الثلاثي هنا" autocomplete="off" style="width:320px;max-width:90%;padding:14px;margin:0 0 15px;font-size:1.1rem;border:2px solid #0089cf;border-radius:8px;text-align:center;user-select:text;-webkit-user-select:text;font-family:inherit;"><br><button class="start-btn" onclick="if(requireName()) startExam()">ابدأ</button>
+        </div>
+    </section>
+
+    <!-- Header -->
+    <header id="mainHeader">
+        <div class="logo">TOFAS Simulator</div>
+        <div class="timer" id="timer">20:00</div>
+    </header>
+
+    <!-- Progress -->
+    <div class="progress-container" id="mainProgress">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Main Exam Interface -->
+    <main id="examInterface">
+        <div class="question-header">
+            <span class="question-number" id="qNumber">السؤال 1 / 10</span>
+        </div>
+
+        <div class="code-box" id="codeBlock">
+            <!-- Code will be injected here -->
+        </div>
+
+        <div class="question-text" id="qText">
+            <!-- Question text will be injected here -->
+        </div>
+
+        <div class="options-grid" id="optionsContainer">
+            <!-- Options will be injected here -->
+        </div>
+    </main>
+
+    <!-- Results Interface -->
+    <main id="resultInterface" class="result-screen">
+        <h2>انتهى الامتحان!</h2>
+        <div class="score-display" id="finalScore">0 / 100</div>
+        <h3>مراجعة الإجابات:</h3>
+        <div class="review-list" id="reviewList"></div>
+        <button class="btn btn-primary" onclick="location.reload()">إعادة المحاولة</button>
+    </main>
+
+    <!-- Footer -->
+    <footer id="examFooter">
+        <button class="btn btn-flag" id="flagBtn" onclick="toggleFlag()">🏳️ مراجعة لاحقاً</button>
+        <div>
+            <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()" disabled>السابق</button>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">التالي</button>
+            <button class="btn btn-primary" id="submitBtn" onclick="attemptSubmit()" style="display: none; background-color: var(--progress-green);">إنهاء الامتحان</button>
+        </div>
+    </footer>
+
+    <script>
+        // --- Questions Data extracted from images ---
+        const questions = [
+            {
+                id: 1,
+                code: "let num = [9, 12, 15, 23, 25];\nconsole.log(num[2]);",
+                question: "اختر ناتج تنفيذ البرنامج التالي:",
+                options: ["9", "12", "15", "23"],
+                correct: 2,
+                explanation: "البرنامج num[2] يستخرج القيمة الثالثة في المصفوفة (لأن العد يبدأ من 0). الفهرس 0 هو 9، الفهرس 1 هو 12، الفهرس 2 هو 15."
+            },
+            {
+                id: 2,
+                code: "let num = [1, 2, 3];\nlet sum = 0;\nfor (let i = 0; i < 3; i++) {\n    sum = sum + num[i];\n}\nconsole.log(sum);",
+                question: "اختر ناتج تنفيذ البرنامج التالي:",
+                options: ["1", "2", "3", "6"],
+                correct: 3,
+                explanation: "البرنامج يقوم بجمع القيم في المصفوفة. الدورة الأولى تجمع 1، الثانية تجمع 2، الثالثة تجمع 3. المجموع النهائي: 1 + 2 + 3 = 6."
+            },
+            {
+                id: 3,
+                code: "for (let i = 7; i > 0; i--) {\n    console.log(\"Ahmed\");\n}",
+                question: "كم مرة ستتم طباعة كلمة (Ahmed)؟",
+                options: ["5", "7", "8", "6"],
+                correct: 1,
+                explanation: "تبدأ i بـ 7 وتنقص بمقدار 1 في كل مرة وتستمر طالما i أكبر من 0 (أي 7, 6, 5, 4, 3, 2, 1). المجموع 7 مرات."
+            },
+            {
+                id: 4,
+                code: "console.log(\"50+30\");",
+                question: "اختر نوع البيانات (Data Type) الصحيح للمخرج:",
+                options: ["No particular data type", "Numerical value", "String"],
+                correct: 2,
+                explanation: "نوع البيانات موضوع بين علامات تنصيص \" \"، لذلك هو نص (String) وليس عملية حسابية."
+            },
+            {
+                id: 5,
+                code: "console.log(Number(\"Hello\"));",
+                question: "اختر ناتج تنفيذ البرنامج التالي:",
+                options: ["NaN", "number", "false", "true"],
+                correct: 0,
+                explanation: "عند محاولة تحويل نص لا يحتوي على أرقام (مثل Hello) إلى رقم باستخدام دالة Number()، تكون النتيجة NaN (Not a Number)."
+            },
+            {
+                id: 6,
+                code: "console.log(Math.floor(Math.random() * 10));",
+                question: "اختر الوصف الأدق للناتج:",
+                options: ["NaN", "رقم عشوائي صحيح (0-9)", "أقل من 1 صحيح", "true"],
+                correct: 1,
+                explanation: "Math.random() تعطي رقماً بين 0 و 1. الضرب في 10 يجعله بين 0 و 10. Math.floor تقرب الرقم للأسفل ليصبح عدداً صحيحاً (Integer)."
+            },
+            {
+                id: 7,
+                code: "let age = 60;\nif (age <= 28 || age > 60) {\n    console.log(\"20% OFF\");\n} else {\n    console.log(\"Regular Price\");\n}",
+                question: "ما هي نتيجة الإخراج عند تنفيذ البرنامج؟",
+                options: ["20% OFF", "Regular Price", "NaN", "False"],
+                correct: 1,
+                explanation: "الشرط الأول (60 <= 28) خطأ. الشرط الثاني (60 > 60) خطأ أيضاً. بما أن كلا الشرطين خطأ، ينتقل البرنامج لكتلة else."
+            },
+            {
+                id: 8,
+                code: "let a = 70;\nif (a = 75) {\n    console.log(a);\n}",
+                question: "ماذا سيطبع الكود؟",
+                options: ["70", "75", "false", "Nothing"],
+                correct: 1,
+                explanation: "انتبه! داخل الشرط تم استخدام علامة مساواة واحدة (=) وهي تعني 'إسناد قيمة' وليس مقارنة. أصبحت قيمة a تساوي 75، وبما أنها قيمة صحيحة (Truthy)، تحقق الشرط وتم طباعة 75."
+            },
+            {
+                id: 9,
+                code: "for (let i = 0; i <= 5; i++) {\n    console.log(\"Hello\");\n}",
+                question: "كم مرة سيطبع الكود؟",
+                options: ["4", "5", "6", "7"],
+                correct: 2,
+                explanation: "العداد يبدأ من 0 وينتهي عند 5 (شاملة الـ 5 بسبب <=). القيم هي: 0، 1، 2، 3، 4، 5. المجموع 6 مرات."
+            },
+            {
+                id: 10,
+                code: "let A = 50;\nif (A > 60) {\n    console.log(\"A+\");\n} else if (A > 40) {\n    console.log(\"V.Good\");\n} else if (A > 20) {\n    console.log(\"Good\");\n}",
+                question: "ماذا سيظهر في الـ console؟",
+                options: ["A+", "V.Good", "Good", "b + c"],
+                correct: 1,
+                explanation: "في جمل else if المتتالية، يتم تنفيذ أول شرط صحيح فقط وتجاهل الباقي. الشرط الأول (50 > 60) خطأ. الشرط الثاني (50 > 40) صحيح، لذا يطبع V.Good ويتوقف."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let flaggedQuestions = new Array(questions.length).fill(false);
+        let timeLeft = 20 * 60; 
+        let timerInterval;
+
+        // Elements
+        const introScreen = document.getElementById('introScreen');
+        const mainHeader = document.getElementById('mainHeader');
+        const mainProgress = document.getElementById('mainProgress');
+        const examInterface = document.getElementById('examInterface');
+        const examFooter = document.getElementById('examFooter');
+        
+        const timerEl = document.getElementById('timer');
+        const progressBar = document.getElementById('progressBar');
+        const qNumberEl = document.getElementById('qNumber');
+        const codeBlockEl = document.getElementById('codeBlock');
+        const qTextEl = document.getElementById('qText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const flagBtn = document.getElementById('flagBtn');
+        const resultInterface = document.getElementById('resultInterface');
+
+        // --- Functions ---
+
+
+        const EXAM_TITLE = "TOFAS Exam 3";
+        function getStudentName() { const el = document.getElementById('studentNameInput'); return el ? el.value.trim() : ""; }
+        function requireName() { if (!getStudentName()) { alert("من فضلك اكتب اسمك أولاً"); document.getElementById('studentNameInput').focus(); return false; } return true; }
+        async function sendResultToTelegram(score, total, answers, correctList) {
+            try {
+                const res = await fetch("/api/send-result", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        examTitle: EXAM_TITLE, studentName: getStudentName(), score: score, total: total,
+                        percentage: (score / total) * 100, answers: answers,
+                        questionsData: correctList.map(c => ({ correctIndex: c }))
+                    })
+                });
+                const data = await res.json();
+                console.log(data.ok ? "تم إرسال النتيجة" : data);
+            } catch (e) { console.error("تعذر إرسال النتيجة", e); }
+        }
+
+        function startExam() {
+            introScreen.style.display = 'none';
+            mainHeader.style.display = 'flex';
+            mainProgress.style.display = 'block';
+            examInterface.style.display = 'flex';
+            examFooter.style.display = 'flex';
+            startTimer();
+            loadQuestion(0);
+        }
+
+        function loadQuestion(index) {
+            const q = questions[index];
+            qNumberEl.textContent = `السؤال ${index + 1} / ${questions.length}`;
+            codeBlockEl.textContent = q.code; 
+            qTextEl.textContent = q.question;
+            
+            optionsContainer.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const isChecked = userAnswers[index] === i ? 'checked' : '';
+                const isCode = opt.includes(';') || opt.includes('console') || !isNaN(opt) || opt === "NaN" || opt === "true" || opt === "false";
+                const extraClass = isCode ? 'code-option' : '';
+
+                const html = `
+                    <input type="radio" name="option" id="opt_${i}" value="${i}" ${isChecked} onchange="selectOption(${i})">
+                    <label class="option-label ${extraClass}" for="opt_${i}">
+                        <div class="option-circle"></div>
+                        <span>${opt}</span>
+                    </label>
+                `;
+                optionsContainer.innerHTML += html;
+            });
+
+            prevBtn.disabled = index === 0;
+            if (index === questions.length - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'inline-block';
+            } else {
+                nextBtn.style.display = 'inline-block';
+                submitBtn.style.display = 'none';
+            }
+
+            if (flaggedQuestions[index]) {
+                flagBtn.classList.add('active');
+                flagBtn.innerHTML = '🚩 سؤآل مميز';
+            } else {
+                flagBtn.classList.remove('active');
+                flagBtn.innerHTML = '🏳️ مراجعة لاحقاً';
+            }
+
+            const progress = ((index + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function selectOption(optionIndex) {
+            userAnswers[currentQuestionIndex] = optionIndex;
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                loadQuestion(currentQuestionIndex);
+            }
+        }
+
+        function toggleFlag() {
+            flaggedQuestions[currentQuestionIndex] = !flaggedQuestions[currentQuestionIndex];
+            loadQuestion(currentQuestionIndex);
+        }
+
+        function attemptSubmit() {
+            const unansweredIndex = userAnswers.indexOf(null);
+            if (unansweredIndex !== -1) {
+                alert(`لم تقم بحل جميع الأسئلة!\nيرجى الرجوع للسؤال رقم ${unansweredIndex + 1} وحله.`);
+                currentQuestionIndex = unansweredIndex;
+                loadQuestion(currentQuestionIndex);
+                return;
+            }
+            if (confirm("هل أنت متأكد من إنهاء الامتحان وتسليم الإجابات؟")) {
+                finishExam();
+            }
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                let minutes = Math.floor(timeLeft / 60);
+                let seconds = timeLeft % 60;
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                seconds = seconds < 10 ? "0" + seconds : seconds;
+                timerEl.textContent = `${minutes}:${seconds}`;
+
+                if (timeLeft <= 60) timerEl.classList.add('warning');
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishExam();
+                }
+            }, 1000);
+        }
+
+        function finishExam() {
+            clearInterval(timerInterval);
+            let score = 0;
+            let reviewHtml = '';
+
+            questions.forEach((q, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === q.correct;
+                if (isCorrect) score += 10;
+
+                const userText = userAnswer !== null ? q.options[userAnswer] : "لم يتم الحل";
+                const correctText = q.options[q.correct];
+                const statusClass = isCorrect ? 'correct' : 'wrong';
+
+                reviewHtml += `
+                    <div class="review-item ${statusClass}">
+                        <h4>السؤال ${index + 1}</h4>
+                        <div style="direction:ltr; background:#f4f4f4; padding:10px; font-family:monospace; margin:5px 0; white-space: pre; text-align:left;">${q.code}</div>
+                        <p><strong>إجابتك:</strong> <span style="font-family:monospace; direction:ltr; unicode-bidi: embed;">${userText}</span></p>
+                        ${!isCorrect ? `<p><strong>الإجابة الصحيحة:</strong> <span style="font-family:monospace; direction:ltr; unicode-bidi: embed;">${correctText}</span></p>` : ''}
+                        <p style="color:#666; font-size:0.9em;"><em>التعليل: ${q.explanation}</em></p>
+                    </div>
+                `;
+            });
+
+            sendResultToTelegram(score, 100, userAnswers, questions.map(q => q.correct));
+            examInterface.style.display = 'none';
+            examFooter.style.display = 'none';
+            mainHeader.style.display = 'none'; 
+            mainProgress.style.display = 'none';
+            resultInterface.style.display = 'block';
+
+            document.getElementById('finalScore').textContent = `${score} / 100`;
+            document.getElementById('reviewList').innerHTML = reviewHtml;
+        }
+    </script>
+</body>
+</html>
